@@ -1,57 +1,100 @@
 # CommitIQ
 
-### Codebase Intelligence & Maintainability Platform
+**Codebase Intelligence & Maintainability Platform**
 
-CommitIQ is a full-stack platform designed to analyse software repositories and provide explainable insights into code maintainability, structural complexity, and development patterns.
+CommitIQ is a full-stack platform designed to help developers understand, analyze, and improve the maintainability of their codebases.
 
-The goal is to help developers understand the health and structure of a codebase through measurable engineering signals.
+The goal is to transform raw codebase information into meaningful insights that help developers identify potential issues and make better engineering decisions.
 
-## Planned Features
+## Problem Statement
 
-- Repository analysis using GitHub repositories.
-- Source code metrics such as Lines of Code (LOC).
-- Function count and cyclomatic complexity.
-- Code nesting depth analysis.
-- File-level maintainability insights.
-- Git change frequency analysis.
-- Dependency graph and cycle detection.
-- Repository analysis history and comparisons.
+As software projects grow, understanding their structure, tracking code quality, and identifying maintainability issues becomes increasingly difficult.
 
-## Technology Stack
+CommitIQ aims to simplify this process by providing an organized way to inspect codebases and generate actionable insights.
+
+## Tech Stack
 
 **Frontend**
 - React
 - TypeScript
 - Vite
-- Tailwind CSS
 
 **Backend**
 - Node.js
 - Express.js
 - TypeScript
 
-**Database**
-- PostgreSQL
-- Prisma ORM
+**Development Tools**
+- Git & GitHub
+- Prettier
+- ESLint
 
-**Code Analysis**
-- TypeScript Compiler API
-- GitHub REST API
+## Project Structure
 
-## Project Status
+```text
+CommitIQ/
+├── client/          # React frontend
+│   └── src/
+├── server/          # Express backend
+│   └── src/
+├── .gitignore
+└── README.md
+```
 
-Currently under development.
+## Getting Started
 
-The initial focus is building a reliable foundation, followed by repository ingestion, static code analysis, and maintainability intelligence.
+### Prerequisites
+- Node.js
+- npm
+- Git
 
-## Engineering Principles
+### 1. Clone the repository
 
-- Explainable metrics rather than unexplained scores.
-- Never execute submitted repository code.
-- Prioritise security and safe repository processing.
-- Build modular, testable components.
-- Document engineering decisions and limitations.
+```bash
+git clone https://github.com/shubha610/CommitIQ.git
+cd CommitIQ
+```
 
----
+### 2. Start the frontend
 
-**CommitIQ — Understand your codebase. Improve your engineering decisions.**
+```bash
+cd client
+npm install
+npm run dev
+```
+
+### 3. Start the backend
+
+Open another terminal:
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+The frontend runs at `http://localhost:5173`.
+
+The backend runs at `http://localhost:5000`.
+
+### API Health Check
+
+```text
+GET /api/health
+```
+
+Returns a JSON response confirming that the backend API is running.
+
+## Development Status
+
+CommitIQ is currently under active development.
+
+The initial frontend and backend environments have been configured, and the first API endpoint is operational.
+
+More features will be documented as they are implemented.
+
+## Author
+
+Shubha P
+
+Information Science & Engineering
