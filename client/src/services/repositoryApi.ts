@@ -6,6 +6,9 @@ export interface Repository {
   name: string
   owner: string
   github_url: string
+  description: string | null
+  default_branch: string
+  visibility: string
   created_at: string
 }
 

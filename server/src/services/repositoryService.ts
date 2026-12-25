@@ -1,11 +1,21 @@
 import pool from '../config/database.js'
+import { fetchGitHubRepository } from './githubService.js'
 
 export const validateRepositoryUrl = (repositoryUrl: string) => {
-  const parsedUrl = new URL(repositoryUrl)
+  let parsedUrl: URL
+
+  try {
+    parsedUrl = new URL(repositoryUrl)
+  } catch {
+    throw new Error('Please enter a valid GitHub repository URL')
+  }
 
   if (
     parsedUrl.protocol !== 'https:' ||
-    parsedUrl.hostname !== 'github.com'
+    parsedUrl.hostname !== 'github.com' ||
+    parsedUrl.port !== '' ||
+    parsedUrl.username !== '' ||
+    parsedUrl.password !== ''
   ) {
     throw new Error('Only HTTPS GitHub repository URLs are allowed')
   }
@@ -19,6 +29,10 @@ export const validateRepositoryUrl = (repositoryUrl: string) => {
   const owner = pathParts[0]
   const repo = pathParts[1].replace(/\.git$/, '')
 
+  if (!owner || !repo) {
+    throw new Error('Invalid GitHub repository URL')
+  }
+
   return {
     owner,
     repo,
@@ -26,31 +40,45 @@ export const validateRepositoryUrl = (repositoryUrl: string) => {
   }
 }
 
-// Save repository in PostgreSQL
+// Verify repository using GitHub API and save it in PostgreSQL
 export const saveRepository = async (
   userId: string,
   repositoryUrl: string,
 ) => {
-  const repository = validateRepositoryUrl(repositoryUrl)
+  const parsedRepository = validateRepositoryUrl(repositoryUrl)
 
+  // Retrieve actual repository information from GitHub
+  const githubRepository = await fetchGitHubRepository(
+    parsedRepository.owner,
+    parsedRepository.repo,
+  )
+
+  // Save verified repository information
   const result = await pool.query(
-    `INSERT INTO repositories (user_id, name, owner, github_url)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id, user_id, name, owner, github_url, created_at`,
+    `INSERT INTO repositories
+      (user_id, name, owner, github_url, description, default_branch, visibility)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING id, user_id, name, owner, github_url,
+               description, default_branch, visibility, created_at`,
     [
       userId,
-      repository.repo,
-      repository.owner,
-      repository.repositoryUrl,
+      githubRepository.name,
+      githubRepository.owner.login,
+      githubRepository.html_url,
+      githubRepository.description,
+      githubRepository.default_branch,
+      githubRepository.visibility,
     ],
   )
 
   return result.rows[0]
 }
+
 // Get repositories belonging to a user
 export const getUserRepositories = async (userId: string) => {
   const result = await pool.query(
-    `SELECT id, user_id, name, owner, github_url, created_at
+    `SELECT id, user_id, name, owner, github_url,
+            description, default_branch, visibility, created_at
      FROM repositories
      WHERE user_id = $1
      ORDER BY created_at DESC`,
