@@ -1,46 +1,53 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import { addRepository } from '../../services/repositoryApi'
+import type { Repository } from '../../services/repositoryApi'
 import './RepositoryForm.css'
 
-function RepositoryForm() {
+interface RepositoryFormProps {
+  onRepositoryAdded: (repository: Repository) => void
+}
+
+function RepositoryForm({
+  onRepositoryAdded,
+}: RepositoryFormProps) {
+  const { token } = useAuth()
+
   const [repositoryUrl, setRepositoryUrl] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
-  const [repository, setRepository] = useState<{
-    owner: string
-    repo: string
-    repositoryUrl: string
-  } | null>(null)
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const [repository, setRepository] =
+    useState<Repository | null>(null)
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault()
+
+    if (!token) {
+      setMessage('Please log in again.')
+      return
+    }
 
     setLoading(true)
     setMessage('')
     setRepository(null)
 
     try {
-      const response = await fetch(
-        'http://localhost:5000/api/repositories',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ repositoryUrl }),
-        },
-      )
+      const result = await addRepository(repositoryUrl, token)
 
-      const result = await response.json()
+      setRepository(result)
+      setMessage('Repository added successfully!')
 
-      if (!response.ok) {
-        throw new Error(result.message)
-      }
+      onRepositoryAdded(result)
 
-      setRepository(result.data)
-      setMessage(result.message)
+      setRepositoryUrl('')
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : 'Something went wrong',
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong',
       )
     } finally {
       setLoading(false)
@@ -57,14 +64,17 @@ function RepositoryForm() {
       <form onSubmit={handleSubmit}>
         <div className="repository-input-group">
           <input
-            type="text"
+            type="url"
             placeholder="https://github.com/username/repository"
             value={repositoryUrl}
-            onChange={(event) => setRepositoryUrl(event.target.value)}
+            onChange={(event) =>
+              setRepositoryUrl(event.target.value)
+            }
+            required
           />
 
           <button type="submit" disabled={loading}>
-            {loading ? 'Validating...' : 'Analyze Repository'}
+            {loading ? 'Adding...' : 'Analyze Repository'}
           </button>
         </div>
       </form>
@@ -74,8 +84,8 @@ function RepositoryForm() {
       {repository && (
         <div>
           <p>Owner: {repository.owner}</p>
-          <p>Repository: {repository.repo}</p>
-          <p>URL: {repository.repositoryUrl}</p>
+          <p>Repository: {repository.name}</p>
+          <p>URL: {repository.github_url}</p>
         </div>
       )}
     </div>
