@@ -4,17 +4,30 @@ import {
   getRepositories,
 } from '../controllers/repositoryController.js'
 import { processRepository } from '../controllers/repositoryProcessingController.js'
+import {
+  getRepositoryAnalysisHistory,
+  getRepositoryLatestAnalysis,
+} from '../controllers/analysisHistoryController.js'
 import { authenticateToken } from '../middleware/authMiddleware.js'
 
 const router = Router()
 
-// Add a repository
 router.post('/', authenticateToken, addRepository)
 
-// Get all repositories belonging to the logged-in user
 router.get('/', authenticateToken, getRepositories)
 
-// Clone and process a repository
 router.post('/:id/process', authenticateToken, processRepository)
+
+router.get(
+  '/:id/analyses',
+  authenticateToken,
+  getRepositoryAnalysisHistory,
+)
+
+router.get(
+  '/:id/analyses/latest',
+  authenticateToken,
+  getRepositoryLatestAnalysis,
+)
 
 export default router

@@ -12,11 +12,58 @@ const WORKSPACE_PATH = path.resolve(
   'repositories',
 )
 
+// Retrieve the exact commit currently checked out
+const getCommitSha = async (
+  repositoryPath: string,
+): Promise<string> => {
+  const { stdout } = await executeFile(
+    'git',
+    ['-C', repositoryPath, 'rev-parse', 'HEAD'],
+  )
+
+  return stdout.trim()
+}
+
+// Refresh an existing repository with the latest GitHub changes
+const refreshRepository = async (
+  repositoryPath: string,
+  branch: string,
+): Promise<void> => {
+  // Step 1: Fetch the latest changes from GitHub
+  await executeFile(
+    'git',
+    [
+      '-C',
+      repositoryPath,
+      'fetch',
+      '--depth=1',
+      'origin',
+      `refs/heads/${branch}`,
+    ],
+    {
+      timeout: 120000,
+      maxBuffer: 10 * 1024 * 1024,
+    },
+  )
+
+  // Step 2: Update the local repository
+  await executeFile(
+    'git',
+    ['-C', repositoryPath, 'reset', '--hard', 'FETCH_HEAD'],
+  )
+
+  // Step 3: Remove untracked and ignored files
+  await executeFile(
+    'git',
+    ['-C', repositoryPath, 'clean', '-fdx'],
+  )
+}
+
 export const cloneRepository = async (
   repositoryId: string,
   userId: string,
 ) => {
-  // Retrieve repository belonging to the authenticated user
+  // Step 1: Verify repository ownership
   const result = await pool.query(
     `SELECT id, owner, name, github_url, default_branch
      FROM repositories
@@ -30,7 +77,7 @@ export const cloneRepository = async (
     throw new Error('Repository not found')
   }
 
-  // Only allow HTTPS GitHub repositories
+  // Step 2: Validate GitHub URL
   const repositoryUrl = new URL(repository.github_url)
 
   if (
@@ -40,8 +87,14 @@ export const cloneRepository = async (
     throw new Error('Invalid repository URL')
   }
 
-  // Use database UUID as directory name
-  // This prevents directory traversal through repository names.
+  // Step 3: Validate default branch
+  const branch = repository.default_branch
+
+  if (!branch) {
+    throw new Error('Repository default branch is unavailable')
+  }
+
+  // Step 4: Prepare repository destination
   const destination = path.resolve(
     WORKSPACE_PATH,
     repository.id,
@@ -49,25 +102,41 @@ export const cloneRepository = async (
 
   await fs.mkdir(WORKSPACE_PATH, { recursive: true })
 
-  // Avoid cloning the same repository repeatedly
+  const gitDirectory = path.join(destination, '.git')
+
+  // Step 5: Check whether the repository already exists
+  let repositoryExists = false
+
   try {
-    await fs.access(path.join(destination, '.git'))
-
-    return {
-      repositoryId: repository.id,
-      localPath: destination,
-      message: 'Repository already cloned',
-    }
+    await fs.access(gitDirectory)
+    repositoryExists = true
   } catch {
-    // Repository has not been cloned yet.
+    repositoryExists = false
   }
 
-  const branch = repository.default_branch
+  // Step 6: Refresh an existing repository
+  if (repositoryExists) {
+    try {
+      await refreshRepository(destination, branch)
 
-  if (!branch) {
-    throw new Error('Repository default branch is unavailable')
+      const commitSha = await getCommitSha(destination)
+
+      return {
+        repositoryId: repository.id,
+        localPath: destination,
+        commitSha,
+        message: 'Repository updated successfully',
+      }
+    } catch (error) {
+      console.error('Repository refresh failed:', error)
+
+      throw new Error(
+        'Unable to update repository with the latest changes.',
+      )
+    }
   }
 
+  // Step 7: Clone the repository for the first time
   try {
     await executeFile(
       'git',
@@ -85,7 +154,17 @@ export const cloneRepository = async (
         maxBuffer: 10 * 1024 * 1024,
       },
     )
+
+    const commitSha = await getCommitSha(destination)
+
+    return {
+      repositoryId: repository.id,
+      localPath: destination,
+      commitSha,
+      message: 'Repository cloned successfully',
+    }
   } catch (error) {
+    // Remove incomplete clone if cloning fails
     await fs.rm(destination, {
       recursive: true,
       force: true,
@@ -96,11 +175,5 @@ export const cloneRepository = async (
     throw new Error(
       'Unable to clone repository. Please check its availability.',
     )
-  }
-
-  return {
-    repositoryId: repository.id,
-    localPath: destination,
-    message: 'Repository cloned successfully',
   }
 }

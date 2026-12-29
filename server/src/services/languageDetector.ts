@@ -1,6 +1,6 @@
 import type { ExtractedFile } from './sourceExtractor.js'
 
-const LANGUAGE_MAP: Record<string, string> = {
+export const LANGUAGE_MAP: Record<string, string> = {
   '.js': 'JavaScript',
   '.jsx': 'JavaScript',
   '.ts': 'TypeScript',
