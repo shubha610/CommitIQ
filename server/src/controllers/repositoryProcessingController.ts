@@ -6,6 +6,7 @@ import {
   LANGUAGE_MAP,
 } from '../services/languageDetector.js'
 import { analyzeRepository } from '../analysis/repositoryAnalyzer.js'
+import { analyzeGitHistory } from '../analysis/gitHistoryAnalyzer.js'
 import {
   createAnalysisRun,
   updateAnalysisStatus,
@@ -39,30 +40,31 @@ export const processRepository = async (
         message: 'Repository ID is required',
       })
     }
-    
-        const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-if (!UUID_REGEX.test(repositoryId)) {
-  return res.status(400).json({
-    status: 'error',
-    message: 'Invalid repository ID',
-  })
-}
+    const UUID_REGEX =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+    if (!UUID_REGEX.test(repositoryId)) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Invalid repository ID',
+      })
+    }
 
     // Step 1: Create an analysis record after verifying ownership
-analysisRunId = await createAnalysisRun(repositoryId, userId)
+    analysisRunId = await createAnalysisRun(repositoryId, userId)
 
-if (!analysisRunId) {
-  return res.status(404).json({
-    status: 'error',
-    message: 'Repository not found',
-  })
-}
+    if (!analysisRunId) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'Repository not found',
+      })
+    }
 
-// Step 2: Mark analysis as running
-await updateAnalysisStatus(analysisRunId)
-    // Step 3: Clone the repository
+    // Step 2: Mark analysis as running
+    await updateAnalysisStatus(analysisRunId)
+
+    // Step 3: Clone or refresh the repository
     const cloneResult = await cloneRepository(repositoryId, userId)
 
     // Step 4: Extract source files
@@ -78,18 +80,24 @@ await updateAnalysisStatus(analysisRunId)
       content: file.content,
     }))
 
-    // Step 7: Run static analysis
+    // Step 7: Run static code analysis
     const analysis = analyzeRepository(analysisInput)
 
-    // Step 8: Prepare complete analysis results
+    // Step 8: Run Git history analysis
+    const gitHistory = await analyzeGitHistory(
+      cloneResult.localPath,
+    )
+
+    // Step 9: Prepare complete analysis results
     const analysisResults = {
       totalFiles: files.length,
       languages,
       analysis,
+      gitHistory,
       sampleFiles: files.slice(0, 10).map((file) => file.filePath),
     }
 
-    // Step 9: Save results and commit SHA
+    // Step 10: Save results and commit SHA
     await completeAnalysisRun(
       analysisRunId,
       cloneResult.commitSha,
@@ -132,8 +140,8 @@ await updateAnalysisStatus(analysisRunId)
     }
 
     return res.status(500).json({
-  status: 'error',
-  message: 'Unable to process repository. Please try again later.',
-})
+      status: 'error',
+      message: 'Unable to process repository. Please try again later.',
+    })
   }
 }

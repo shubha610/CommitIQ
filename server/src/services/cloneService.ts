@@ -12,6 +12,8 @@ const WORKSPACE_PATH = path.resolve(
   'repositories',
 )
 
+const GIT_HISTORY_DEPTH = 100
+
 // Retrieve the exact commit currently checked out
 const getCommitSha = async (
   repositoryPath: string,
@@ -31,20 +33,20 @@ const refreshRepository = async (
 ): Promise<void> => {
   // Step 1: Fetch the latest changes from GitHub
   await executeFile(
-    'git',
-    [
-      '-C',
-      repositoryPath,
-      'fetch',
-      '--depth=1',
-      'origin',
-      `refs/heads/${branch}`,
-    ],
-    {
-      timeout: 120000,
-      maxBuffer: 10 * 1024 * 1024,
-    },
-  )
+  'git',
+  [
+    '-C',
+    repositoryPath,
+    'fetch',
+    `--depth=${GIT_HISTORY_DEPTH}`,
+    'origin',
+    `refs/heads/${branch}`,
+  ],
+  {
+    timeout: 120000,
+    maxBuffer: 10 * 1024 * 1024,
+  },
+)
 
   // Step 2: Update the local repository
   await executeFile(
@@ -143,7 +145,7 @@ export const cloneRepository = async (
       [
         'clone',
         '--depth',
-        '1',
+String(GIT_HISTORY_DEPTH),
         '--single-branch',
         `--branch=${branch}`,
         repository.github_url,
