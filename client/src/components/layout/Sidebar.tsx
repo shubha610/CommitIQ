@@ -1,4 +1,7 @@
+import { NavLink } from 'react-router-dom'
+
 import './Sidebar.css'
+
 function Sidebar() {
   return (
     <aside className="sidebar">
@@ -10,27 +13,37 @@ function Sidebar() {
       <nav className="sidebar-nav">
         <p className="nav-heading">MENU</p>
 
-        <a href="#" className="nav-item active">
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            `nav-item ${isActive ? 'active' : ''}`
+          }
+        >
           <span>◫</span>
           Dashboard
-        </a>
+        </NavLink>
 
-        <a href="#" className="nav-item">
+        <NavLink
+          to="/repositories"
+          end
+          className={({ isActive }) =>
+            `nav-item ${isActive ? 'active' : ''}`
+          }
+        >
           <span>◈</span>
           Repositories
-        </a>
+        </NavLink>
 
-        <a href="#" className="nav-item">
+        <NavLink
+  to="/analysis"
+          className={({ isActive }) =>
+            `nav-item ${isActive ? 'active' : ''}`
+          }
+        >
           <span>⌁</span>
           Code Analysis
-        </a>
-
-        <p className="nav-heading settings-heading">PREFERENCES</p>
-
-        <a href="#" className="nav-item">
-          <span>⚙</span>
-          Settings
-        </a>
+        </NavLink>
       </nav>
 
       <div className="sidebar-footer">

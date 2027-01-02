@@ -1,0 +1,294 @@
+.code-analysis-page {
+  padding-bottom: 50px;
+}
+
+/* Repository selector */
+
+.analysis-selector-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  padding: 22px;
+  margin-top: 30px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.analysis-selector-card h3 {
+  color: #0f172a;
+  font-size: 16px;
+}
+
+.analysis-selector-card p {
+  color: #64748b;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.analysis-selector-card select {
+  width: 300px;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #334155;
+  background: white;
+  font-size: 13px;
+  outline: none;
+}
+
+.analysis-selector-card select:focus {
+  border-color: #2563eb;
+}
+
+/* Selected repository */
+
+.selected-repository-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 30px;
+  gap: 20px;
+}
+
+.selected-repository-heading h3 {
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.selected-repository-heading p {
+  color: #64748b;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.analyze-button {
+  padding: 11px 20px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.analyze-button:hover {
+  background: #1d4ed8;
+}
+
+.analyze-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Messages */
+
+.analysis-error {
+  color: #dc2626 !important;
+  margin-top: 15px;
+}
+
+.analysis-success {
+  color: #15803d !important;
+  margin-top: 15px;
+}
+
+/* Sections */
+
+.analysis-section-title {
+  color: #0f172a;
+  font-size: 18px;
+  margin-top: 35px;
+  margin-bottom: 18px;
+}
+
+.analysis-subheading {
+  color: #334155;
+  font-size: 14px;
+  margin-top: 25px;
+  margin-bottom: 12px;
+}
+
+/* Empty state */
+
+.no-analysis-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 22px;
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.no-analysis-card h3 {
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+/* Code smells */
+
+.code-smell-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.code-smell-item {
+  background: white;
+  padding: 18px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.smell-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.smell-heading h4 {
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.code-smell-item p {
+  color: #475569;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.code-smell-item small {
+  display: block;
+  color: #94a3b8;
+  margin-top: 12px;
+  font-size: 11px;
+}
+
+.severity-badge {
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.severity-badge.low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.severity-badge.medium {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.severity-badge.high {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Frequently modified files */
+
+.modified-files-list {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.modified-file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+  color: #475569;
+}
+
+.modified-file-item:last-child {
+  border-bottom: none;
+}
+
+/* Analysis history */
+
+.analysis-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.analysis-history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.analysis-history-item p {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.analysis-history-item small {
+  color: #94a3b8;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.history-status {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.history-status.completed {
+  color: #15803d;
+}
+
+.history-status.failed {
+  color: #dc2626;
+}
+
+.history-status.pending,
+.history-status.running {
+  color: #b45309;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .analysis-selector-card,
+  .selected-repository-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .analysis-selector-card select {
+    width: 100%;
+  }
+
+  .analyze-button {
+    width: 100%;
+  }
+
+  .analysis-history-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .modified-file-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
