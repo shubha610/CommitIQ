@@ -5,7 +5,7 @@ import { connectDatabase } from './config/database.js'
 import authRoutes from './routes/authRoutes.js'
 
 const app = express()
-const PORT = 5000
+const PORT = Number(process.env.PORT) || 5000
 
 app.use(cors())
 app.use(express.json())
